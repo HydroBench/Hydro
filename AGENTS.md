@@ -134,3 +134,24 @@ the OpenMP backend (GPU not available today).
 - Pitfall reminder: any new min/max helper in this port must use the
   if/return + arithmetic-decltype form (see KokkosHelpers.hpp) — the
   ternary form is miscompiled by ccc g++ 8.3.0 at -O3.
+
+
+## 2026-12-16 — HydroSyclMPI: compile check with oneAPI 2026 (icx 26.0.0)
+
+icx 26.0.0 (icpx/dpcpp) is now available on the login node. Build recipe:
+`module unload mpi/openmpi/4.1.7 && module load mpi/intelmpi/26.0.0` (the
+intelmpi module conflicts with the default openmpi and provides the
+mpiicpc wrapper that make.dpcpp wants), then `make -j 8` in
+HydroC/HydroSyclMPI.
+
+- One fix required: oneAPI 2026 enforces the SYCL 2020 rule that
+  `sycl::abs` is integer-only — the 8 `sycl::abs(real_t)` calls in
+  Tile.cpp are now `sycl::fabs` (same mapping as Kokkos::fabs in the
+  Kokkos port). With that the port builds clean; the only remaining
+  noise is the `CL/sycl.hpp is deprecated, use sycl/sycl.hpp` warning.
+- This also build-verifies the stale-view compute_dt fix in this port
+  (commit "Correct stale tile views in compute_dt (HydroSyclMPI)").
+- No run possible on the login node: `default_selector_v` finds no
+  device (only nvidia.icd in /etc/OpenCL/vendors, no OpenCL CPU
+  runtime; ONEAPI_DEVICE_SELECTOR=opencl:cpu fails too). A validation
+  run needs a GPU node.
