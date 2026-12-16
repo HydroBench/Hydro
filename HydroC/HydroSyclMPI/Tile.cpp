@@ -822,17 +822,22 @@ real_t Tile::compute_dt() {
     auto uoldIV = (deviceSharedVariables()->m_uold)(IV_VAR);
     auto uoldIU = (deviceSharedVariables()->m_uold)(IU_VAR);
 
-    auto qID = getQ()(ID_VAR);
-    auto qIP = getQ()(IP_VAR);
-    auto qIV = getQ()(IV_VAR);
-    auto qIU = getQ()(IU_VAR);
-
     godunovDir_t oldScan = m_scan;
 
     if (oldScan == Y_SCAN) {
         swapScan();
         swapStorageDims();
     }
+
+    // The views must be taken AFTER the scan swap above: an RArray2D captures
+    // (ptr, w, h) by value, so views created before the swap keep the Y-scan
+    // row pitch while the extends below are X-scan and overrun the planes of
+    // non-square tiles (edge tiles when nx%tilesize != 0). Same fix as the
+    // Kokkos port.
+    auto qID = getQ()(ID_VAR);
+    auto qIP = getQ()(IP_VAR);
+    auto qIV = getQ()(IV_VAR);
+    auto qIU = getQ()(IU_VAR);
 
     getExtends(TILE_INTERIOR, xmin, xmax, ymin, ymax);
 

@@ -78,7 +78,10 @@ the OpenMP backend (GPU not available today).
    Host>::get_record() ERROR` or segfaulted near address 0x8. Located
    with valgrind (invalid write of size 8 in `compute_dt_loop1OnRow`).
    Fix: create the views AFTER the swap in `Tile.cpp` (with a comment
-   explaining why). NOTE: HydroSyclMPI carries the same latent bug; it
+   explaining why). The same fix has since been applied to
+   HydroSyclMPI ("Correct stale tile views in compute_dt
+   (HydroSyclMPI)", not build-verifiable on the login node - no DPC++
+   toolchain there; verified by diff against the Kokkos fix). The bug
    only bites when the grid does not divide evenly into tiles.
 
 ### CPU validation results (OpenMP backend, 1 rank, login node)
