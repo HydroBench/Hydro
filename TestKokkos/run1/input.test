@@ -1,0 +1,24 @@
+This namelist contains various input parameters for HYDRO runs
+
+&RUN
+tend=1000
+nstepmax=3
+chkpt=1
+/
+
+&MESH
+nx=128
+ny=128
+tilesize=28
+dx=0.05
+boundary_left=1
+boundary_right=1
+boundary_down=1
+boundary_up=1
+testcase=0
+/
+
+&HYDRO
+courant_factor=0.8
+niter_riemann=10
+/
