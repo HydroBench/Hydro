@@ -1,0 +1,40 @@
+# Makefile fragment for the Kokkos build.
+#
+# Relies on the ccc kokkos module which exports KOKKOSHOME (and friends):
+#
+#   CPU: module load flavor/kokkos/omp gnu mpi kokkos/4.1.0
+#   GPU: module load flavor/kokkos/cuda gnu mpi kokkos/4.1.0   (or a100/v100)
+#
+# The flavor module selects the Kokkos install (enabled backends), KOKKOSHOME
+# below is only a fallback when the module is not loaded.
+
+KOKKOSHOME ?= /ccc/products/kokkos-4.1.0/gcc--8.3.0__openmpi--4.0.1/omp
+KOKKOS_INC = $(KOKKOSHOME)/include
+KOKKOS_LIB = $(KOKKOSHOME)/lib64
+
+# libkokkoscore from the ccc builds references hwloc: find its library
+# directory from the loaded hwloc module (LD_LIBRARY_PATH) or from the
+# system ldconfig cache.
+HWLOC_LIBDIR := $(shell echo $$LD_LIBRARY_PATH | tr ':' '\n' | grep -m1 hwloc)
+ifeq ($(strip $(HWLOC_LIBDIR)),)
+HWLOC_LIBDIR := $(shell ldconfig -p 2>/dev/null | grep -m1 'libhwloc\.' | sed 's/.*=> \(.*\)\/libhwloc\..*/\1/')
+endif
+
+CXX = g++
+ifeq ($(MPI),O)
+CXX = mpicxx
+CFLAGS += -DMPI_ON
+endif
+
+ifeq ($(DBG),O)
+OPTIM += -O0 -g
+else
+OPTIM += -O3 -g
+endif
+
+CFLAGS += -std=c++17 -fopenmp -I$(KOKKOS_INC)
+LDFLAGS += -L$(KOKKOS_LIB)
+ifneq ($(strip $(HWLOC_LIBDIR)),)
+LDFLAGS += -L$(HWLOC_LIBDIR)
+endif
+LIBS += -lkokkoscore -lkokkoscontainers -lkokkossimd -lhwloc -ldl

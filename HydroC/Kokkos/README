@@ -1,0 +1,51 @@
+Small manual for HydroC Kokkos Version
+--------------------------------------
+
+
+This is the Kokkos+MPI port of the HydroC++ MPI version. It derives
+directly from the SYCL/DPC++ port (HydroSyclMPI): the tile structure,
+the device arrays (SoaDevice) and the MPI halo exchange are identical,
+only the programming model layer has been replaced.
+
+To compile HydroC:
+
+  module load flavor/kokkos/omp gnu mpi kokkos/4.1.0   # CPU
+  make
+
+The flavor module selects the Kokkos installation (enabled backends):
+
+  flavor/kokkos/omp    OpenMP backend (CPU)
+  flavor/kokkos/cuda   CUDA backend (GPU)
+  flavor/kokkos/a100, flavor/kokkos/v100 ...
+
+The number of OpenMP threads is controlled by OMP_NUM_THREADS.
+
+To run:
+
+  OMP_NUM_THREADS=8 mpirun -n 1 ./hydroc -i input.nml
+
+Notes:
+
+ - To run, (tilesize+4) % 32 should be 0, so tilesize is either 28, 60,
+   124, etc ... (same constraint as the SYCL version).
+
+ - The stepbystep=1 input keyword selects the per-cell kernel variant
+   (Domain_compute_StepbyStep.cpp) instead of the default tile-parallel
+   variant (Domain_Compute.cpp).
+
+GPU caveat: the ccc Kokkos module builds have
+KOKKOS_ENABLE_CUDA_RELOCATABLE_DEVICE_CODE disabled, so the Tile device
+methods defined in Tile.cpp cannot be called from the kernels of
+Domain_Compute.cpp/Domain_compute_StepbyStep.cpp in a CUDA build. For
+the GPU port either move those methods into Tile.hpp (make them visible
+in the kernel translation unit) or use a Kokkos build with RDC enabled.
+This does not affect the OpenMP/CPU build.
+
+The input file, checkpoint/restart (Continue.dump), VTK/PNG outputs and
+the timing behavior are identical to the SYCL version; see the README of
+HydroSyclMPI for the complete input keyword description.
+
+Enjoy.
+Guillaume Colin de Verdiere
+Jean-Christophe Weill for the SYCL version
+Patched to Kokkos from the SYCL version, December 2026.

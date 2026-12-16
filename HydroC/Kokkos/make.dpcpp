@@ -1,0 +1,22 @@
+CXX=icpx -fsycl
+
+ARCHEXT=dpcpp
+
+#CFLAGS=-DSYCL_USE_NATIVE_FP_ATOMICS
+#CFLAGS=-fsycl  # Clang used for generating .d is not happy with that
+
+
+ifneq ($(DBG),O)
+   OPTIM+= -fsycl -O3 -g 
+else
+   OPTIM += -fsycl -g -O0
+endif
+
+ifeq ($(MPI),O)
+     CFLAGS += -DMPI_ON
+     export I_MPI_CXX=icpx
+     export CXX=mpiicpc
+endif
+
+
+LIBS=-lsycl -lOpenCL 

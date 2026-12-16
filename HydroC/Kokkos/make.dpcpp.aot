@@ -1,0 +1,21 @@
+CXX=icpx -fsycl
+
+ARCHEXT=dpcpp
+
+CFLAGS=
+
+
+ifneq ($(DBG),O)
+   OPTIM+= -O3 -g3  -fsycl-targets=spir64_gen
+else
+   OPTIM += -g -O0
+endif
+
+
+ifeq ($(MPI),O)
+     CFLAGS += -DMPI_ON
+     export I_MPI_CXX="icpx -fsycl"
+     export CXX=mpiicpc
+endif
+
+LIBS=-lsycl -lOpenCL -fsycl-targets=spir64_gen -Xs "-device 0x20a"
